@@ -310,7 +310,7 @@ private fun PreviewArea(
             Modifier.align(Alignment.TopStart).padding(8.dp)
                 .background(Color(0x99000000), RoundedCornerShape(8.dp)).padding(8.dp)
         ) {
-            if (state.streaming) {
+            if (stream.serversRunning) {
                 Text(
                     "● LIVE  OBS:${stream.tsClients}",
                     color = Color(0xFFFF5252), style = MaterialTheme.typography.labelLarge,

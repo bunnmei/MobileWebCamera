@@ -177,7 +177,18 @@ class CameraController @Inject constructor(
         streaming = true
         if (deviceOrientation < 0) deviceOrientation = orientationFromDisplay()
         orientationListener.enable()
-        rebuildEncoder()
+        try {
+            rebuildEncoder()
+        } catch (e: Exception) {
+            // エンコーダを作れないまま「配信中」にならないよう巻き戻す
+            Log.e(TAG, "encoder start failed", e)
+            streaming = false
+            orientationListener.disable()
+            streams.stopServers()
+            error = text(S.error_server_start, e.message ?: e.toString())
+            publish()
+            return@post
+        }
         ensureCamera()
         ContextCompat.startForegroundService(context, Intent(context, StreamingService::class.java))
         publish()

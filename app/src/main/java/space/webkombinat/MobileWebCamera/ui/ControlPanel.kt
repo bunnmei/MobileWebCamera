@@ -49,6 +49,9 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import android.app.Activity
+import android.media.projection.MediaProjectionManager
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -74,6 +77,8 @@ import kotlin.math.roundToInt
 
 private enum class PanelTab(@StringRes val title: Int) {
     STREAM(R.string.tab_stream),
+    MODE(R.string.tab_mode),
+    SETTINGS(R.string.tab_settings),
     LENS(R.string.tab_lens),
     FOCUS(R.string.tab_focus),
     EXPOSURE(R.string.tab_exposure),
@@ -106,6 +111,17 @@ fun ControlPanel(modifier: Modifier, state: CameraUiState, stream: StreamStatus,
         ) {
             when {
                 current == PanelTab.STREAM -> StreamTab(state, stream, vm)
+                current == PanelTab.SETTINGS -> {
+                    val theme by vm.theme.collectAsStateWithLifecycle()
+                    SettingsTab(theme, vm::setTheme)
+                    val enabled by vm.accessEnabled.collectAsStateWithLifecycle()
+                    val token by vm.accessToken.collectAsStateWithLifecycle()
+                    AccessSection(enabled, token, vm::setAccessEnabled, vm::regenerateToken)
+                }
+                current == PanelTab.MODE -> {
+                    val mode by vm.mode.collectAsStateWithLifecycle()
+                    ModeTab(mode, vm::setMode)
+                }
                 current == PanelTab.ABOUT -> AboutTab()
                 caps == null -> Hint(stringResource(R.string.camera_preparing))
                 else -> {
@@ -117,7 +133,7 @@ fun ControlPanel(modifier: Modifier, state: CameraUiState, stream: StreamStatus,
                         PanelTab.COLOR -> ColorTab(state, caps, cam)
                         PanelTab.IMAGE -> EnumGroup(state, caps, cam, ControlGroup.IMAGE)
                         PanelTab.ADVANCED -> AdvancedTab(state, caps, cam)
-                        PanelTab.STREAM, PanelTab.INFO, PanelTab.ABOUT -> Unit
+                        PanelTab.STREAM, PanelTab.MODE, PanelTab.SETTINGS, PanelTab.INFO, PanelTab.ABOUT -> Unit
                     }
                 }
             }
@@ -151,23 +167,56 @@ private fun StreamTab(state: CameraUiState, stream: StreamStatus, vm: CameraView
     fun localNetworkGranted() = Build.VERSION.SDK_INT < 37 ||
         ContextCompat.checkSelfPermission(context, LOCAL_NETWORK_PERMISSION) == PackageManager.PERMISSION_GRANTED
     var localNetworkOk by remember { mutableStateOf(localNetworkGranted()) }
+    val source by vm.source.collectAsStateWithLifecycle()
+    val screenLive by vm.screenActive.collectAsStateWithLifecycle()
+    val accessEnabled by vm.accessEnabled.collectAsStateWithLifecycle()
+    val accessToken by vm.accessToken.collectAsStateWithLifecycle()
+    val live = state.streaming || screenLive
+    val projectionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val data = r.data
+        if (r.resultCode == Activity.RESULT_OK && data != null) vm.startScreen(r.resultCode, data)
+    }
+    fun startStreaming() {
+        if (source == StreamSource.SCREEN) {
+            projectionLauncher.launch(
+                context.getSystemService(MediaProjectionManager::class.java).createScreenCaptureIntent()
+            )
+        } else {
+            vm.toggleStreaming()
+        }
+    }
     val localNetworkLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         localNetworkOk = granted
-        if (granted && !state.streaming) vm.toggleStreaming()
+        if (granted && !live) startStreaming()
     }
+    SectionTitle(stringResource(R.string.source_title))
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        StreamSource.entries.forEachIndexed { i, s ->
+            SegmentedButton(
+                selected = source == s,
+                onClick = { vm.source.value = s },
+                enabled = !live,
+                shape = SegmentedButtonDefaults.itemShape(i, StreamSource.entries.size),
+                icon = {},
+                label = { Text(stringResource(if (s == StreamSource.CAMERA) R.string.source_camera else R.string.source_screen)) },
+            )
+        }
+    }
+    Spacer(Modifier.height(8.dp))
     Button(
         onClick = {
-            // 権限が無いと OS が PC からの接続を遮断するため、配信開始前に確認する
-            if (!state.streaming && !localNetworkGranted()) {
-                localNetworkLauncher.launch(LOCAL_NETWORK_PERMISSION)
-            } else {
-                vm.toggleStreaming()
+            when {
+                state.streaming -> vm.toggleStreaming()
+                screenLive -> vm.stopScreen()
+                // 権限が無いと OS が PC からの接続を遮断するため、配信開始前に確認する
+                !localNetworkGranted() -> localNetworkLauncher.launch(LOCAL_NETWORK_PERMISSION)
+                else -> startStreaming()
             }
         },
         modifier = Modifier.fillMaxWidth(),
-        colors = if (state.streaming) ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+        colors = if (live) ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
         else ButtonDefaults.buttonColors(),
-    ) { Text(stringResource(if (state.streaming) R.string.stream_stop else R.string.stream_start)) }
+    ) { Text(stringResource(if (live) R.string.stream_stop else R.string.stream_start)) }
     stream.error?.let { Text(it.asString(), color = MaterialTheme.colorScheme.error) }
     if (!localNetworkOk) {
         Text(
@@ -177,7 +226,7 @@ private fun StreamTab(state: CameraUiState, stream: StreamStatus, vm: CameraView
         )
     }
 
-    if (state.streaming) {
+    if (live) {
         Hint(stringResource(R.string.stream_clients, stream.tsClients, stream.encoderSize ?: ""))
     }
 
@@ -204,9 +253,11 @@ private fun StreamTab(state: CameraUiState, stream: StreamStatus, vm: CameraView
                 // 縦画面のパネルは幅が狭いので、1 行に収まるよう文字を縮める
                 val color = LocalContentColor.current
                 BasicText(
-                    "tcp://${addr.ip}:${stream.tsPort}",
-                    maxLines = 1,
-                    softWrap = false,
+                    if (accessEnabled) "http://${addr.ip}:${stream.tsPort}/?key=$accessToken"
+                    else "tcp://${addr.ip}:${stream.tsPort}",
+                    // キー付き URL は長いので 2 行まで折り返す
+                    maxLines = 2,
+                    softWrap = true,
                     color = { color },
                     style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace),
                     autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = MaterialTheme.typography.titleMedium.fontSize),
@@ -214,8 +265,17 @@ private fun StreamTab(state: CameraUiState, stream: StreamStatus, vm: CameraView
             }
         }
     }
-    Hint(stringResource(R.string.obs_hint))
+    Hint(stringResource(if (accessEnabled) R.string.obs_hint_key else R.string.obs_hint))
 
+    if (source == StreamSource.SCREEN) {
+        val mbps = state.streamConfig.bitrate / 1_000_000f
+        LabeledSlider(
+            stringResource(R.string.bitrate), "%.1f Mbps".format(mbps), mbps, 1f..50f,
+            onChange = { cam.setBitrate((it * 1_000_000).toInt()) },
+        )
+        Hint(stringResource(R.string.screen_hint))
+        return
+    }
     val caps = state.caps ?: return
     ChoiceChips(
         title = stringResource(R.string.resolution_title),

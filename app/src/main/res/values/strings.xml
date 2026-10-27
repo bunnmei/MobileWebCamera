@@ -179,4 +179,33 @@
     <string name="about_oss_hint">This app uses the following open source software.</string>
     <string name="about_show_license">Show full text</string>
     <string name="about_hide_license">Hide full text</string>
+    <string name="mode_send">Send (camera)</string>
+    <string name="mode_receive">Receive</string>
+    <string name="receiver_title">Receive from another device</string>
+    <string name="receiver_searching">Searching for devices on this network…</string>
+    <string name="receiver_manual_ip">IP address</string>
+    <string name="receiver_connect">Connect</string>
+    <string name="receiver_disconnect">Disconnect</string>
+    <string name="receiver_error">Playback error: %1$s</string>
+    <string name="tab_mode">Mode</string>
+    <string name="source_title">Source</string>
+    <string name="source_camera">Camera</string>
+    <string name="source_screen">Screen</string>
+    <string name="screen_hint">Streams this device\'s screen. Protected content (e.g. DRM video) appears black. Keep the screen orientation the same while streaming.</string>
+    <string name="obs_hint_key">OBS: Media Source → turn off “Local File” → paste the URL above into Input (Input Format can stay empty)</string>
+    <string name="access_title">Access control</string>
+    <string name="access_enable">Require a key to connect</string>
+    <string name="access_key">Connection key</string>
+    <string name="access_regenerate">Regenerate key</string>
+    <string name="access_hint_on">Only clients that connect with http://…/?key=KEY can watch. The connection is not encrypted, so use it on a trusted network.</string>
+    <string name="access_hint_off">Anyone on the same network can watch the stream.</string>
+    <string name="receiver_key_rejected">Connection refused: the connection key is missing or wrong</string>
+    <string name="receiver_key">Connection key (if required)</string>
+    <string name="tab_settings">Settings</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="mode_send_desc">Stream this device\'s camera to a PC or another device</string>
+    <string name="mode_receive_desc">Receive and watch video from another device</string>
 </resources>

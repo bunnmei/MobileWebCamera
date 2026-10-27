@@ -1,6 +1,7 @@
 package space.webkombinat.MobileWebCamera.stream
 
 import space.webkombinat.MobileWebCamera.R.string as S
+import space.webkombinat.MobileWebCamera.util.AccessTokenRepository
 import space.webkombinat.MobileWebCamera.util.UiText
 import space.webkombinat.MobileWebCamera.util.text
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,7 +22,10 @@ data class StreamStatus(
 
 /** エンコーダと配信サーバの管理。カメラ側 (CameraController) からエンコーダ Surface を取得する。 */
 @Singleton
-class StreamManager @Inject constructor() {
+class StreamManager @Inject constructor(
+    private val nsd: NsdAdvertiser,
+    private val access: AccessTokenRepository,
+) {
 
     private val _status = MutableStateFlow(StreamStatus())
     val status: StateFlow<StreamStatus> = _status.asStateFlow()
@@ -29,13 +33,16 @@ class StreamManager @Inject constructor() {
     @Volatile
     private var encoder: H264Encoder? = null
 
-    private val tsServer = StreamServer(TS_PORT, ::requestKeyFrame, ::updateClients)
+    private val tsServer = StreamServer(TS_PORT, ::requestKeyFrame, ::updateClients) {
+        if (access.enabled.value) access.token.value else null
+    }
 
     @Synchronized
     fun startServers() {
         if (_status.value.serversRunning) return
         try {
             tsServer.start()
+            nsd.register(TS_PORT)
             _status.update {
                 it.copy(serversRunning = true, addresses = NetworkUtils.localAddresses(), error = null)
             }
@@ -47,6 +54,7 @@ class StreamManager @Inject constructor() {
 
     @Synchronized
     fun stopServers() {
+        nsd.unregister()
         tsServer.stop()
         _status.update { it.copy(serversRunning = false, tsClients = 0) }
     }

@@ -52,7 +52,7 @@ class H264Encoder(
     val swapped: Boolean = initialRotation % 180 == 90
     val width: Int = if (swapped) inputHeight else inputWidth
     val height: Int = if (swapped) inputWidth else inputHeight
-    private val codec: MediaCodec
+    private var codec: MediaCodec
     private val codecSurface: Surface
     private val rotator: GlRotator
 
@@ -74,14 +74,17 @@ class H264Encoder(
 
     init {
         val name = EncoderSupport.codecName()
-        codec = if (name != null) MediaCodec.createByCodecName(name) else MediaCodec.createEncoderByType(EncoderSupport.MIME)
+        fun createCodec(): MediaCodec =
+            if (name != null) MediaCodec.createByCodecName(name) else MediaCodec.createEncoderByType(EncoderSupport.MIME)
+        codec = createCodec()
         val caps = codec.codecInfo.getCapabilitiesForType(EncoderSupport.MIME)
 
-        val format = MediaFormat.createVideoFormat(EncoderSupport.MIME, width, height).apply {
+        fun buildFormat(minimal: Boolean): MediaFormat = MediaFormat.createVideoFormat(EncoderSupport.MIME, width, height).apply {
             setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
             setInteger(MediaFormat.KEY_BIT_RATE, bitrate)
             setInteger(MediaFormat.KEY_FRAME_RATE, fps)
             setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
+            if (minimal) return@apply
             // カメラ切替中などフレームが止まっても配信が途切れないよう前フレームを繰り返す
             setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 1_000_000L / fps * 3)
             setInteger(MediaFormat.KEY_PRIORITY, 0)
@@ -105,7 +108,7 @@ class H264Encoder(
             }
         }
 
-        codec.setCallback(object : MediaCodec.Callback() {
+        val callback = object : MediaCodec.Callback() {
             override fun onInputBufferAvailable(codec: MediaCodec, index: Int) = Unit
 
             override fun onOutputBufferAvailable(codec: MediaCodec, index: Int, info: MediaCodec.BufferInfo) {
@@ -146,9 +149,19 @@ class H264Encoder(
                     codecConfig = a + b
                 }
             }
-        }, handler)
+        }
 
-        codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+        // 端末によっては任意キー(優先度/遅延/前フレーム繰り返し等)で configure が失敗するので、必須キーのみで再試行する
+        try {
+            codec.setCallback(callback, handler)
+            codec.configure(buildFormat(minimal = false), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+        } catch (e: MediaCodec.CodecException) {
+            Log.w(TAG, "configure failed, retry with minimal format", e)
+            codec.release()
+            codec = createCodec()
+            codec.setCallback(callback, handler)
+            codec.configure(buildFormat(minimal = true), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+        }
         codecSurface = codec.createInputSurface()
         rotator = try {
             GlRotator(inputWidth, inputHeight, codecSurface).also { it.rotation = initialRotation }

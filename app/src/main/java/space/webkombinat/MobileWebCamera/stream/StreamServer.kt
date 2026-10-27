@@ -8,6 +8,8 @@ import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.SocketTimeoutException
+import java.net.URLDecoder
+import java.security.MessageDigest
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
@@ -20,6 +22,8 @@ class StreamServer(
     val port: Int,
     private val onKeyFrameNeeded: () -> Unit,
     private val onClientCountChanged: () -> Unit,
+    /** 接続キー。null なら認証なし（tcp:// の生接続も許可） */
+    private val authToken: () -> String?,
 ) {
     private val clients = CopyOnWriteArrayList<Client>()
     private var serverSocket: ServerSocket? = null
@@ -91,7 +95,7 @@ class StreamServer(
                 socket.tcpNoDelay = true
                 socket.sendBufferSize = 512 * 1024
                 val out = BufferedOutputStream(socket.getOutputStream(), 256 * 1024)
-                handleOptionalHttp(out)
+                if (!handleOptionalHttp(out)) return
                 val muxer = MpegTsMuxer()
                 onKeyFrameNeeded()
                 while (!closed) {
@@ -112,10 +116,16 @@ class StreamServer(
             }
         }
 
-        /** ブラウザ/VLC/OBS が http:// でアクセスしてきた場合は HTTP ヘッダを返す */
-        private fun handleOptionalHttp(out: OutputStream) {
+        /**
+         * ブラウザ/VLC/OBS が http:// でアクセスしてきた場合は HTTP ヘッダを返す。
+         * 接続キーが必要なときは `?key=` が一致するリクエストだけを通す（生の tcp:// は拒否）。
+         * @return 映像を送ってよければ true
+         */
+        private fun handleOptionalHttp(out: OutputStream): Boolean {
+            val required = authToken()
             val input = socket.getInputStream()
-            socket.soTimeout = 120 // HTTP クライアントは接続直後に GET を送るので短くてよい
+            // HTTP クライアントは接続直後に GET を送るので短くてよい
+            socket.soTimeout = if (required != null) 1000 else 120
             try {
                 val buf = ByteArray(8192)
                 var len = 0
@@ -125,6 +135,15 @@ class StreamServer(
                     len += n
                     val text = String(buf, 0, len, Charsets.ISO_8859_1)
                     if (text.contains("\r\n\r\n")) {
+                        if (required != null && !keyMatches(text.substringBefore("\r\n"), required)) {
+                            out.write(
+                                ("HTTP/1.0 403 Forbidden\r\n" +
+                                    "Content-Length: 0\r\n" +
+                                    "Connection: close\r\n\r\n").toByteArray(Charsets.ISO_8859_1)
+                            )
+                            out.flush()
+                            return false
+                        }
                         out.write(
                             ("HTTP/1.0 200 OK\r\n" +
                                 "Content-Type: video/mp2t\r\n" +
@@ -132,14 +151,27 @@ class StreamServer(
                                 "Connection: close\r\n\r\n").toByteArray(Charsets.ISO_8859_1)
                         )
                         out.flush()
-                        break
+                        return true
                     }
                 }
+                return required == null
             } catch (_: SocketTimeoutException) {
-                // 何も送ってこない = 生の tcp:// クライアント
+                // 何も送ってこない = 生の tcp:// クライアント。接続キーを渡せないので、制限中は拒否する
+                return required == null
             } finally {
                 socket.soTimeout = 0
             }
+        }
+
+        /** リクエスト行 `GET /?key=xxxx HTTP/1.1` のクエリから key を取り出して照合する */
+        private fun keyMatches(requestLine: String, expected: String): Boolean {
+            val target = requestLine.split(' ').getOrNull(1) ?: return false
+            val given = target.substringAfter('?', "").split('&')
+                .firstOrNull { it.startsWith("key=") }
+                ?.substring(4)
+                ?.let { runCatching { URLDecoder.decode(it, "UTF-8") }.getOrNull() }
+                ?: return false
+            return MessageDigest.isEqual(given.toByteArray(), expected.toByteArray())
         }
 
         fun close() {
