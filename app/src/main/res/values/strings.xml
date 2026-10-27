@@ -17,7 +17,7 @@
     <string name="stream_clients">Connections  OBS (TS): %1$d   %2$s</string>
     <string name="section_addresses">Connect to (OBS Media Source “Input”)</string>
     <string name="no_network">No network available for connection.\nUSB: connect the cable and turn on Settings → Tethering → USB tethering\nWi-Fi: connect to the same Wi-Fi / router as your PC</string>
-    <string name="obs_hint">OBS: Media Source → turn off “Local File” → set Input to the URL above and Input Format to mpegts</string>
+    <string name="obs_hint">OBS: Media Source → turn off “Local File” → set Input to the URL above and Input Format to mpegts. For low latency set Network Buffering to 0 and FFmpeg Options to: fflags=nobuffer flags=low_delay probesize=32768 analyzeduration=0</string>
     <string name="resolution_title">Resolution (can be changed while streaming)</string>
     <string name="fps_title">Frame rate (AE target range)</string>
     <string name="orientation_title">Video orientation (how you hold the phone)</string>
@@ -192,7 +192,7 @@
     <string name="source_camera">Camera</string>
     <string name="source_screen">Screen</string>
     <string name="screen_hint">Streams this device\'s screen. Protected content (e.g. DRM video) appears black. Keep the screen orientation the same while streaming.</string>
-    <string name="obs_hint_key">OBS: Media Source → turn off “Local File” → paste the URL above into Input (Input Format can stay empty)</string>
+    <string name="obs_hint_key">OBS: Media Source → turn off “Local File” → paste the URL above into Input (Input Format can stay empty). For low latency set Network Buffering to 0 and FFmpeg Options to: fflags=nobuffer flags=low_delay probesize=32768 analyzeduration=0</string>
     <string name="access_title">Access control</string>
     <string name="access_enable">Require a key to connect</string>
     <string name="access_key">Connection key</string>

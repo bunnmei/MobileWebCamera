@@ -26,7 +26,13 @@ import java.util.concurrent.CountDownLatch
  * カメラは [inputSurface] に [inputWidth]x[inputHeight]（センサー向き）で出力する。
  * 90/270° の場合、出力先 (エンコーダ) は縦横を入れ替えたサイズで作っておくこと。
  */
-class GlRotator(inputWidth: Int, inputHeight: Int, private val output: Surface) {
+class GlRotator(
+    inputWidth: Int,
+    inputHeight: Int,
+    private val output: Surface,
+    /** 入力が止まっている間も、この fps で最後のフレームを描き直す（0 なら無効） */
+    repeatFps: Int = 0,
+) {
     private val thread = HandlerThread("GlRotator").apply { start() }
     private val handler = Handler(thread.looper)
 
@@ -54,6 +60,29 @@ class GlRotator(inputWidth: Int, inputHeight: Int, private val output: Surface) 
     private var released = false
     private var lastEmbedded = -1
 
+    // 最後に描いたフレームの時刻（入力が止まったときの描き直し用）
+    private var hasFrame = false
+    private var lastDrawNs = 0L
+
+    /** 実フレームの表示時刻 - 実時間。描き直しのフレームはこれを足して実時間に追従させる */
+    private var ptsMinusWallNs = 0L
+    private val repeatPeriodMs = if (repeatFps > 0) 1000L / repeatFps else 0L
+
+    private val repeatTick = object : Runnable {
+        override fun run() {
+            if (released) return
+            // 画面が静止している間は新しいフレームが来ない。エンコーダは入力が無いと出力もキーフレーム要求への応答もしないので、
+            // 1.5 フレーム以上空いたら最後のフレームをもう一度描いて流す
+            val start = System.nanoTime()
+            if (hasFrame && (start - lastDrawNs) / 1_000_000 >= repeatPeriodMs) {
+                draw(start + ptsMinusWallNs, start)
+            }
+            // 描画時間を引いて、一定の間隔で回す
+            val spentMs = (System.nanoTime() - start) / 1_000_000
+            handler.postDelayed(this, (repeatPeriodMs - spentMs).coerceAtLeast(1))
+        }
+    }
+
     init {
         val latch = CountDownLatch(1)
         var failure: Throwable? = null
@@ -66,6 +95,7 @@ class GlRotator(inputWidth: Int, inputHeight: Int, private val output: Surface) 
                     setOnFrameAvailableListener({ drawFrame() }, handler)
                 }
                 inputSurface = Surface(surfaceTexture)
+                if (repeatPeriodMs > 0) handler.postDelayed(repeatTick, repeatPeriodMs)
             } catch (t: Throwable) {
                 failure = t
             } finally {
@@ -129,6 +159,19 @@ class GlRotator(inputWidth: Int, inputHeight: Int, private val output: Surface) 
         try {
             surfaceTexture.updateTexImage()
             surfaceTexture.getTransformMatrix(texMatrix)
+        } catch (e: Exception) {
+            Log.w(TAG, "updateTexImage failed", e)
+            return
+        }
+        val start = System.nanoTime()
+        ptsMinusWallNs = surfaceTexture.timestamp - start
+        draw(surfaceTexture.timestamp, start)
+    }
+
+    /** 現在のテクスチャを回転してエンコーダへ描く。[ptsNs] は表示時刻 */
+    private fun draw(ptsNs: Long, startNs: Long) {
+        if (released) return
+        try {
             // 端末によってはカメラが SurfaceTexture の変換行列に回転を含めてくる
             // (例: Pixel 8 / Android 17 は時計回り 90°、HUAWEI / Android 9 は 0°)。
             // その分を差し引いて、センサー基準で [rotation] だけ回るようにする。
@@ -151,8 +194,15 @@ class GlRotator(inputWidth: Int, inputHeight: Int, private val output: Surface) 
             GLES20.glVertexAttribPointer(aTex, 2, GLES20.GL_FLOAT, false, 0, QUAD_TEX)
             GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
 
-            EGLExt.eglPresentationTimeANDROID(eglDisplay, eglSurface, surfaceTexture.timestamp)
+            EGLExt.eglPresentationTimeANDROID(eglDisplay, eglSurface, ptsNs)
             EGL14.eglSwapBuffers(eglDisplay, eglSurface)
+            hasFrame = true
+            lastDrawNs = startNs
+            // 実フレームが来ている間は描き直さない（次の実フレームまで 1.25 フレーム分待つ）
+            if (repeatPeriodMs > 0) {
+                handler.removeCallbacks(repeatTick)
+                handler.postDelayed(repeatTick, repeatPeriodMs * 5 / 4)
+            }
         } catch (e: Exception) {
             Log.w(TAG, "drawFrame failed", e)
         }
@@ -161,6 +211,7 @@ class GlRotator(inputWidth: Int, inputHeight: Int, private val output: Surface) 
     fun release() {
         if (released) return
         released = true
+        handler.removeCallbacks(repeatTick)
         handler.post {
             if (::surfaceTexture.isInitialized) runCatching { surfaceTexture.release() }
             if (::inputSurface.isInitialized) runCatching { inputSurface.release() }

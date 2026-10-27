@@ -95,7 +95,8 @@ private fun Player(url: String, onClose: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     val player = remember(url) {
         val load = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(500, 2_000, 250, 500)
+            // 低遅延優先: 再生開始 100ms / 再バッファ後 250ms
+            .setBufferDurationsMs(250, 1_000, 100, 250)
             .build()
         ExoPlayer.Builder(context).setLoadControl(load).build().apply {
             val handler = android.os.Handler(applicationLooper)
