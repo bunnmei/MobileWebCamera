@@ -1,0 +1,24 @@
+# 製品の構成（正）。基板・部品・FW・アプリは wb new pcb / part / fw / sw で追加される
+# タスクの実行環境は [env.<名前>]（source / vars / path）に書き、tasks の env = "<名前>" で使う。
+# 場所が PC ごとに違うものは config.toml の [env.<名前>] で上書きする。
+# 他の製品のファイルを使うときは [[uses]] product = "..." path = "..." why = "..." を書く（wb doctor が確かめる）
+[project]
+name   = "mobile-webcam"
+title  = "MobileWebCamera（スマホをWebカメラにする）"
+status = "active"            # research | active | paused | done
+
+[[sw]]
+name = "app"
+kind = "android"
+path = "."
+
+[tasks.build]
+run = "./gradlew assembleDebug"
+note = "local.properties（sdk.dir）が要る"
+
+[tasks.install]
+run = "./gradlew installDebug"
+note = "USB / adb で繋いだ端末に入れる"
+
+[tasks.test]
+run = "./gradlew testDebugUnitTest"

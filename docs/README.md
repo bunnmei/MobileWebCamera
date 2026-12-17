@@ -15,7 +15,8 @@ docs/
   assets/          ← 共通部品。ほかのアプリにもそのままコピーして使う
     site.css         デザイン（ライト/ダーク自動切替）
     site.js          ヘッダーの影、言語の記憶、コードのコピーボタン
-  img/icon.webp    ← アプリごと（アイコン）
+  img/icon.webp    ← アプリごと（アイコン。python3 store/render.py icon で SVG から作る）
+  img/usage/       ← リポジトリの README とガイドで使うスクリーンショット
   ja/  en/         ← アプリごと（各ページの本文）
     index.html       トップ
     guide.html       使い方

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>使い方 — MobileWebCamera</title>
-  <meta name="description" content="MobileWebCamera の使い方。PC とのつなぎ方、OBS での受信設定、各タブの説明、困ったときの対処法。">
+  <meta name="description" content="MobileWebCamera の使い方。PC とのつなぎ方、OBS での受信設定、別の Android 端末での受信、画面配信、接続キー、困ったときの対処法。">
   <link rel="icon" href="../img/icon.webp">
   <link rel="alternate" hreflang="en" href="../en/guide.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,6 +41,9 @@
         <li><a href="#start">配信を始める</a></li>
         <li><a href="#obs">OBS で受信する</a></li>
         <li><a href="#other">OBS 以外で受信する</a></li>
+        <li><a href="#receiver">別の Android 端末で受信する</a></li>
+        <li><a href="#screen">画面を配信する</a></li>
+        <li><a href="#key">接続キー</a></li>
         <li><a href="#tabs">各タブの説明</a></li>
         <li><a href="#trouble">困ったときは</a></li>
       </ol>
@@ -67,10 +70,11 @@
     <h2 id="start">2. 配信を始める</h2>
     <ol class="steps">
       <li><strong>アプリを開いて、カメラへのアクセスを許可する</strong></li>
-      <li><strong>「配信」タブで「配信開始」を押す</strong>Android 17 以降では「ローカルネットワークへのアクセス」の許可を求められます。PC からつなぐのに必要なので、許可してください。</li>
-      <li><strong>表示された URL を確認する</strong><code>tcp://192.168.42.129:4747</code> のような URL が、<code>USB</code> または <code>Wi-Fi</code> のラベル付きで表示されます。この URL を次の手順で使います。</li>
+      <li><strong>右上のメニュー（≡）を開き、「配信」タブで「配信開始」を押す</strong>Android 17 以降では「ローカルネットワークへのアクセス」の許可を求められます。PC からつなぐのに必要なので、許可してください。</li>
+      <li><strong>表示された URL を確認する</strong><code>http://192.168.42.129:4747/?key=abcd2345ef</code> のような URL が、<code>USB</code> または <code>Wi-Fi</code> のラベル付きで表示されます。この URL を次の手順で使います。</li>
     </ol>
     <p>配信中はアプリを閉じても（バックグラウンドにしても）配信が続きます。通知欄に「配信中」と出ている間は配信が続いています。止めるときはアプリに戻って「配信停止」を押してください。</p>
+    <p><img src="../img/usage/01-stream.png" alt="配信タブ。配信元、配信開始ボタン、USB と Wi-Fi の接続先 URL が表示されている" width="260"></p>
 
     <h2 id="obs">3. OBS で受信する</h2>
     <ol class="steps">
@@ -83,16 +87,16 @@
         <thead><tr><th>項目</th><th>設定する値</th></tr></thead>
         <tbody>
           <tr><td>ローカルファイル</td><td>オフ</td></tr>
-          <tr><td>入力</td><td>アプリに表示された URL（例：<code>tcp://192.168.42.129:4747</code>）</td></tr>
-          <tr><td>入力フォーマット</td><td><code>mpegts</code></td></tr>
+          <tr><td>入力</td><td>アプリに表示された URL（例：<code>http://192.168.42.129:4747/?key=abcd2345ef</code>）</td></tr>
+          <tr><td>入力フォーマット</td><td>空のままで可</td></tr>
           <tr><td>ネットワークバッファリング</td><td><code>0</code> MB</td></tr>
-          <tr><td>FFmpeg のオプション</td><td><code>analyzeduration=500000</code></td></tr>
+          <tr><td>FFmpeg のオプション</td><td><code>fflags=nobuffer flags=low_delay probesize=32768 analyzeduration=0</code></td></tr>
           <tr><td>可能な場合ハードウェアデコードを使用</td><td>オン</td></tr>
         </tbody>
       </table>
     </div>
 
-    <p><strong>FFmpeg のオプション</strong>は入れなくても映りますが、入れると映るまでの待ち時間が約 5 秒から約 1.5 秒に短くなります。</p>
+    <p><strong>FFmpeg のオプション</strong>は入れなくても映りますが、入れると映るまでの待ち時間と遅延が短くなります。</p>
 
     <div class="callout">
       <span class="callout__title">Zoom や Teams などで使うには</span>
@@ -100,26 +104,56 @@
     </div>
 
     <h2 id="other">4. OBS 以外で受信する</h2>
-    <p>URL の <code>tcp://</code> を <code>http://</code> に変えても受信できます。VLC なら「メディア」→「ネットワークストリームを開く」に次のように入れます。</p>
-<pre><code>http://192.168.42.129:4747/</code></pre>
-    <p>IP アドレスの部分は、アプリに表示されたものに置き換えてください。</p>
+    <p>同じ URL を VLC などでも再生できます。VLC なら「メディア」→「ネットワークストリームを開く」に、アプリに表示された URL をそのまま入れます。</p>
+<pre><code>http://192.168.42.129:4747/?key=abcd2345ef</code></pre>
+    <p>IP アドレスとキーの部分は、アプリに表示されたものに置き換えてください。</p>
 
-    <h2 id="tabs">5. 各タブの説明</h2>
-    <p>画面右上のメニューから設定を開けます。選択肢はその端末のカメラが対応しているものだけが表示されるので、機種によって出てくる項目が違います。</p>
+    <h2 id="receiver">5. 別の Android 端末で受信する</h2>
+    <p>同じアプリをもう 1 台の Android 端末に入れると、その端末で映像を見られます。</p>
+    <ol class="steps">
+      <li><strong>両方の端末を同じ Wi-Fi につなぐ</strong></li>
+      <li><strong>配信する端末で「配信開始」を押す</strong></li>
+      <li><strong>受信する端末で、メニュー →「モード」タブ →「受信」を選ぶ</strong>画面が受信画面に切り替わります。</li>
+      <li><strong>接続キーを入れて、一覧に出た端末をタップする</strong>キーは配信する端末の「設定」タブに表示されています。一覧に出ないときは、IP アドレスを入れて「接続」を押します。</li>
+    </ol>
+    <p>接続すると映像が全画面で再生されます。途中で切れた場合は自動でつなぎ直します。元に戻すときは、右上のメニューから「モード」を「送信（カメラ）」にします。</p>
+    <p><img src="../img/usage/07-receiver.png" alt="受信画面。接続キーと IP アドレスの入力欄がある" width="260"></p>
+
+    <h2 id="screen">6. 画面を配信する</h2>
+    <p>「配信」タブの<strong>配信元</strong>で「画面」を選んでから「配信開始」を押すと、画面の録画（キャプチャ）の許可を求められます。許可すると、端末の画面全体を配信します。</p>
+    <ul>
+      <li>音声は配信されません。</li>
+      <li>DRM 付きの動画など、保護されたコンテンツは黒く映ります。</li>
+      <li>映像の向きは配信開始時のままです。配信中は画面の向きを変えないでください。</li>
+    </ul>
+
+    <h2 id="key">7. 接続キー</h2>
+    <p>最初から<strong>接続キーが必須</strong>になっています。URL の <code>?key=</code> の後ろがキーで、キーが合わない接続は拒否されます。同じネットワークにいる他の人が、勝手に映像を見られないようにするためのものです。</p>
+    <ul>
+      <li>キーは「設定」タブに表示されます。「キーを再生成」で作り直すと、以前の URL ではつながらなくなります。</li>
+      <li>「接続キーを必須にする」をオフにすると、キーなしの URL（<code>http://IP:4747/</code> や <code>tcp://IP:4747</code>）でも見られるようになります。同じネットワークの誰でも見られるようになるので注意してください。</li>
+    </ul>
+    <div class="callout callout--warn">
+      <span class="callout__title">通信は暗号化されません</span>
+      <p>キーは URL にそのまま入っています。自宅の LAN や USB テザリングなど、信頼できるネットワークで使ってください。</p>
+    </div>
+
+    <h2 id="tabs">8. 各タブの説明</h2>
+    <p>画面右上のメニュー（≡）から設定を開けます（横画面では右側に常に表示）。カメラの選択肢はその端末が対応しているものだけが表示されるので、機種によって出てくる項目が違います。</p>
 
     <div class="table-wrap">
       <table>
         <thead><tr><th>タブ</th><th>できること</th></tr></thead>
         <tbody>
-          <tr><td>配信</td><td>配信の開始・停止、接続 URL の表示、解像度・フレームレート・ビットレート（配信中も変更可）、映像の向き、キーフレーム要求</td></tr>
+          <tr><td>配信</td><td>配信元（カメラ / 画面）、配信の開始・停止、接続 URL の表示、解像度・フレームレート・ビットレート（配信中も変更可）、映像の向き、キーフレーム要求</td></tr>
+          <tr><td>モード</td><td>この端末を送信（カメラ）に使うか、受信に使うかの切り替え</td></tr>
+          <tr><td>設定</td><td>テーマ（システム / ライト / ダーク）、接続キー、カメラ情報、アプリの情報（バージョン・ソースコード・ライセンス）</td></tr>
           <tr><td>レンズ</td><td>カメラの切り替え（超広角・望遠などの個別レンズも含む）、ズーム、ライト（トーチ）とその明るさ</td></tr>
           <tr><td>フォーカス</td><td>AF モード（動画向け AF-C、AF-S、マクロ、マニュアル）、マニュアル時のピント位置。プレビューをタップするとその位置にピントと明るさを合わせ、長押しで解除</td></tr>
           <tr><td>露出</td><td>ISO、シャッタースピード、露出補正、AE ロック、フリッカー低減</td></tr>
           <tr><td>色</td><td>ホワイトバランス、色温度の手動設定、AWB ロック、エフェクト、トーンマップ</td></tr>
           <tr><td>画質</td><td>手ブレ補正、ノイズリダクション、エッジ強調、シーンモード、ボケ、オートフレーミング</td></tr>
           <tr><td>詳細</td><td>顔検出、各種補正、テストパターン、絞り、ND フィルター</td></tr>
-          <tr><td>カメラ情報</td><td>選んでいるカメラの詳しい性能情報（開発者向け）</td></tr>
-          <tr><td>情報</td><td>バージョン、ソースコード、ライセンス</td></tr>
         </tbody>
       </table>
     </div>
@@ -134,16 +168,30 @@
     <h3>「マルチ」と「物理」のレンズ</h3>
     <p><strong>マルチ</strong>はズーム倍率に合わせて自動でレンズを切り替えるカメラです。<strong>物理</strong>は 1 つのレンズを直接使います。物理レンズ単体で映せない機種では、自動でマルチに切り替わります。その場合はズーム倍率でレンズを選んでください。</p>
 
-    <h2 id="trouble">6. 困ったときは</h2>
+    <h2 id="trouble">9. 困ったときは</h2>
 
     <details>
       <summary>OBS に何も映らない・つながらない</summary>
       <ul>
         <li>アプリで「配信開始」を押しているか確認してください。</li>
         <li>スマホと PC が同じネットワーク（USB テザリング、または同じ Wi-Fi）につながっているか確認してください。</li>
-        <li>OBS の「入力」が、アプリに<strong>今</strong>表示されている URL と同じか確認してください。USB をつなぎ直すと IP アドレスが変わることがあります。</li>
+        <li>OBS の「入力」が、アプリに<strong>今</strong>表示されている URL と同じか確認してください。USB をつなぎ直すと IP アドレスが変わることがあります。キーを再生成した場合も URL が変わります。</li>
+        <li>URL の最後の <code>?key=…</code> まで入っているか確認してください。キーがないと接続は拒否されます。</li>
         <li>Android 17 以降では「ローカルネットワークへのアクセス」を許可してください。拒否した場合は「設定」→「アプリ」→「MobileWebCamera」→「権限」から変えられます。</li>
         <li>PC のファイアウォールや、会社・学校・公共の Wi-Fi の設定で通信が止められていることがあります。その場合は USB でつないでください。</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>受信モードで「接続が拒否されました」と出る</summary>
+      <p>接続キーが入っていないか、違っています。配信する端末の「設定」タブに表示されているキーを入れ直してください。</p>
+    </details>
+
+    <details>
+      <summary>受信モードの一覧に端末が出ない</summary>
+      <ul>
+        <li>配信する端末で「配信開始」を押しているか確認してください。一覧には配信中の端末だけが出ます。</li>
+        <li>両方が同じ Wi-Fi につながっているか確認してください。ルーターの設定によっては端末どうしが見つけられないことがあります。その場合は IP アドレスを直接入れてください。</li>
       </ul>
     </details>
 
@@ -151,7 +199,7 @@
       <summary>映るまでに時間がかかる・遅延が大きい</summary>
       <ul>
         <li>OBS の「ネットワークバッファリング」を <code>0</code> MB にしてください。</li>
-        <li>「FFmpeg のオプション」に <code>analyzeduration=500000</code> を入れてください。</li>
+        <li>「FFmpeg のオプション」に <code>fflags=nobuffer flags=low_delay probesize=32768 analyzeduration=0</code> を入れてください。</li>
         <li>Wi-Fi よりも USB の方が遅延は少なくなります。</li>
       </ul>
     </details>

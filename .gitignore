@@ -26,3 +26,12 @@ play-service-account*.json
 /app/release/
 *.aab
 *.apk
+
+# ===== wb: 共通 =====
+# 未整理のキャプチャ
+inbox/
+# wbの作業ファイル（依頼履歴など）
+.wb/
+.claude/settings.local.json
+
+# ===== 自分で追加 =====

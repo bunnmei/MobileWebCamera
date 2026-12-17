@@ -97,7 +97,11 @@ data class CameraCapabilities(
     val sensorOrientation: Int,
     val activeArrayWidth: Int,
     val activeArrayHeight: Int,
-)
+) {
+    /** enum コントロール [key] で選べる値。端末が対応していなければ空 */
+    fun optionValues(key: CaptureRequest.Key<Int>): List<Int> =
+        enumControls.firstOrNull { it.key == key }?.options?.map { it.value }.orEmpty()
+}
 
 data class CameraSettings(
     /** EnumControl.id -> 値 */

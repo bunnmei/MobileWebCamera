@@ -178,4 +178,33 @@
     <string name="about_oss_hint">本應用程式使用了以下開放原始碼軟體。</string>
     <string name="about_show_license">顯示全文</string>
     <string name="about_hide_license">收合全文</string>
+    <string name="mode_send">傳送（相機）</string>
+    <string name="mode_receive">接收</string>
+    <string name="receiver_title">從其他裝置接收</string>
+    <string name="receiver_searching">正在搜尋此網路中的裝置…</string>
+    <string name="receiver_manual_ip">IP 位址</string>
+    <string name="receiver_connect">連線</string>
+    <string name="receiver_disconnect">中斷連線</string>
+    <string name="receiver_error">播放錯誤：%1$s</string>
+    <string name="tab_mode">模式</string>
+    <string name="source_title">來源</string>
+    <string name="source_camera">相機</string>
+    <string name="source_screen">螢幕</string>
+    <string name="screen_hint">串流此裝置的螢幕。受保護的內容（如 DRM 影片）會顯示為黑色。串流期間請勿變更螢幕方向。</string>
+    <string name="obs_hint_key">OBS：媒體來源 → 關閉「本機檔案」 → 在「輸入」貼上上方 URL（輸入格式可留空）。若要降低延遲，請將「網路緩衝」設為 0，並在「FFmpeg 選項」填入 fflags=nobuffer flags=low_delay probesize=32768 analyzeduration=0</string>
+    <string name="access_title">存取限制</string>
+    <string name="access_enable">連線時需要金鑰</string>
+    <string name="access_key">連線金鑰</string>
+    <string name="access_regenerate">重新產生金鑰</string>
+    <string name="access_hint_on">只有以 http://…/?key=金鑰 連線的用戶端才能觀看。通訊未加密，請在可信任的網路中使用。</string>
+    <string name="access_hint_off">同一網路中的任何人都可以觀看。</string>
+    <string name="receiver_key_rejected">連線遭拒：缺少連線金鑰或金鑰錯誤</string>
+    <string name="receiver_key">連線金鑰（如需要）</string>
+    <string name="tab_settings">設定</string>
+    <string name="settings_theme">主題</string>
+    <string name="theme_system">跟隨系統</string>
+    <string name="theme_light">淺色</string>
+    <string name="theme_dark">深色</string>
+    <string name="mode_send_desc">將此裝置的相機畫面串流到電腦或其他裝置</string>
+    <string name="mode_receive_desc">接收並顯示其他裝置串流的影片</string>
 </resources>

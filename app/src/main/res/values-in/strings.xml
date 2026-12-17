@@ -178,4 +178,33 @@
     <string name="about_oss_hint">Aplikasi ini menggunakan perangkat lunak open source berikut.</string>
     <string name="about_show_license">Tampilkan teks lengkap</string>
     <string name="about_hide_license">Sembunyikan teks lengkap</string>
+    <string name="mode_send">Kirim (kamera)</string>
+    <string name="mode_receive">Terima</string>
+    <string name="receiver_title">Terima dari perangkat lain</string>
+    <string name="receiver_searching">Mencari perangkat di jaringan ini…</string>
+    <string name="receiver_manual_ip">Alamat IP</string>
+    <string name="receiver_connect">Hubungkan</string>
+    <string name="receiver_disconnect">Putuskan</string>
+    <string name="receiver_error">Kesalahan pemutaran: %1$s</string>
+    <string name="tab_mode">Mode</string>
+    <string name="source_title">Sumber</string>
+    <string name="source_camera">Kamera</string>
+    <string name="source_screen">Layar</string>
+    <string name="screen_hint">Menyiarkan layar perangkat ini. Konten yang dilindungi (mis. video DRM) tampil hitam. Jangan ubah orientasi layar selama siaran.</string>
+    <string name="obs_hint_key">OBS: Sumber Media → matikan “File lokal” → tempel URL di atas ke Input (Format input boleh kosong). Untuk latensi rendah, atur Buffer jaringan ke 0 dan Opsi FFmpeg ke fflags=nobuffer flags=low_delay probesize=32768 analyzeduration=0</string>
+    <string name="access_title">Kontrol akses</string>
+    <string name="access_enable">Wajibkan kunci untuk terhubung</string>
+    <string name="access_key">Kunci koneksi</string>
+    <string name="access_regenerate">Buat ulang kunci</string>
+    <string name="access_hint_on">Hanya klien yang terhubung dengan http://…/?key=KUNCI yang dapat menonton. Koneksi tidak dienkripsi, jadi gunakan di jaringan tepercaya.</string>
+    <string name="access_hint_off">Siapa pun di jaringan yang sama dapat menonton siaran.</string>
+    <string name="receiver_key_rejected">Koneksi ditolak: kunci koneksi tidak ada atau salah</string>
+    <string name="receiver_key">Kunci koneksi (jika diperlukan)</string>
+    <string name="tab_settings">Setelan</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="mode_send_desc">Siarkan kamera perangkat ini ke PC atau perangkat lain</string>
+    <string name="mode_receive_desc">Terima dan tampilkan video dari perangkat lain</string>
 </resources>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Guide — MobileWebCamera</title>
-  <meta name="description" content="How to use MobileWebCamera: connecting to your PC, receiving in OBS, what each tab does, and troubleshooting.">
+  <meta name="description" content="How to use MobileWebCamera: connecting to your PC, receiving in OBS or on another Android device, screen streaming, the connection key, and troubleshooting.">
   <link rel="icon" href="../img/icon.webp">
   <link rel="alternate" hreflang="ja" href="../ja/guide.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,6 +41,9 @@
         <li><a href="#start">Start streaming</a></li>
         <li><a href="#obs">Receive in OBS</a></li>
         <li><a href="#other">Receive without OBS</a></li>
+        <li><a href="#receiver">Receive on another Android device</a></li>
+        <li><a href="#screen">Stream the screen</a></li>
+        <li><a href="#key">Connection key</a></li>
         <li><a href="#tabs">What each tab does</a></li>
         <li><a href="#trouble">Troubleshooting</a></li>
       </ol>
@@ -67,15 +70,15 @@
     <h2 id="start">2. Start streaming</h2>
     <ol class="steps">
       <li><strong>Open the app and allow camera access</strong></li>
-      <li><strong>On the Stream tab, tap “Start streaming”</strong>On Android 17 and later you'll be asked to allow “local network access”. Allow it — your PC can't connect without it.</li>
-      <li><strong>Check the URL that appears</strong>You'll see a URL like <code>tcp://192.168.42.129:4747</code>, labeled <code>USB</code> or <code>Wi-Fi</code>. You'll use it in the next step.</li>
+      <li><strong>Open the menu (≡) at the top right and tap “Start streaming” on the Stream tab</strong>On Android 17 and later you'll be asked to allow “Local network access”. Allow it — the PC needs it to connect.</li>
+      <li><strong>Check the URL shown</strong>You'll see a URL such as <code>http://192.168.42.129:4747/?key=abcd2345ef</code>, labelled <code>USB</code> or <code>Wi-Fi</code>. You'll use it in the next step.</li>
     </ol>
-    <p>Streaming continues even if you leave the app. While the “streaming” notification is showing, the stream is live. To stop, go back to the app and tap “Stop streaming”.</p>
+    <p>Streaming keeps going even if you leave the app (put it in the background). While “Streaming” appears in the notification shade, the stream is live. To stop, go back to the app and tap “Stop streaming”.</p>
 
     <h2 id="obs">3. Receive in OBS</h2>
     <ol class="steps">
-      <li><strong>In OBS, click “+” under Sources and choose “Media Source”</strong></li>
-      <li><strong>Use these settings, then click “OK”</strong></li>
+      <li><strong>In OBS, under “Sources”, click “+” → “Media Source”</strong></li>
+      <li><strong>Use these settings and click “OK”</strong></li>
     </ol>
 
     <div class="table-wrap">
@@ -83,43 +86,72 @@
         <thead><tr><th>Setting</th><th>Value</th></tr></thead>
         <tbody>
           <tr><td>Local File</td><td>Off</td></tr>
-          <tr><td>Input</td><td>The URL shown in the app (e.g. <code>tcp://192.168.42.129:4747</code>)</td></tr>
-          <tr><td>Input Format</td><td><code>mpegts</code></td></tr>
+          <tr><td>Input</td><td>The URL shown in the app (e.g. <code>http://192.168.42.129:4747/?key=abcd2345ef</code>)</td></tr>
+          <tr><td>Input Format</td><td>Can stay empty</td></tr>
           <tr><td>Network Buffering</td><td><code>0</code> MB</td></tr>
-          <tr><td>FFmpeg Options</td><td><code>analyzeduration=500000</code></td></tr>
+          <tr><td>FFmpeg Options</td><td><code>fflags=nobuffer flags=low_delay probesize=32768 analyzeduration=0</code></td></tr>
           <tr><td>Use hardware decoding when available</td><td>On</td></tr>
         </tbody>
       </table>
     </div>
 
-    <p><strong>FFmpeg Options</strong> is optional, but it cuts the time until video appears from about 5 seconds to about 1.5 seconds.</p>
+    <p>The video works without the <strong>FFmpeg Options</strong>, but adding them makes it appear sooner and lowers the latency.</p>
 
     <div class="callout">
-      <span class="callout__title">Using it in Zoom, Teams and other apps</span>
-      <p>Click “Start Virtual Camera” in OBS. The OBS output then shows up as a webcam you can pick in other apps.</p>
+      <span class="callout__title">Using it in Zoom, Teams and others</span>
+      <p>Click “Start Virtual Camera” in OBS, and the OBS output becomes a webcam you can pick in other apps.</p>
     </div>
 
     <h2 id="other">4. Receive without OBS</h2>
-    <p>You can also change <code>tcp://</code> to <code>http://</code>. In VLC, open Media → Open Network Stream and enter:</p>
-<pre><code>http://192.168.42.129:4747/</code></pre>
-    <p>Replace the IP address with the one shown in the app.</p>
+    <p>Other players such as VLC can play the same URL. In VLC, choose Media → Open Network Stream and paste the URL shown in the app.</p>
+<pre><code>http://192.168.42.129:4747/?key=abcd2345ef</code></pre>
+    <p>Replace the IP address and key with the ones shown in the app.</p>
 
-    <h2 id="tabs">5. What each tab does</h2>
-    <p>Open the settings from the menu button at the top right. The app only shows options your phone's camera supports, so what you see depends on the device.</p>
+    <h2 id="receiver">5. Receive on another Android device</h2>
+    <p>Install the same app on a second Android device to watch the video there.</p>
+    <ol class="steps">
+      <li><strong>Connect both devices to the same Wi-Fi</strong></li>
+      <li><strong>On the sending device, tap “Start streaming”</strong></li>
+      <li><strong>On the receiving device, open the menu → Mode tab → choose “Receive”</strong>The screen switches to the receiver.</li>
+      <li><strong>Enter the connection key and tap the device in the list</strong>The key is shown on the Settings tab of the sending device. If the device isn't listed, type its IP address and tap “Connect”.</li>
+    </ol>
+    <p>Once connected, the video plays full screen. If the connection drops, it reconnects automatically. To switch back, open the menu at the top right and set Mode to “Send (camera)”.</p>
+
+    <h2 id="screen">6. Stream the screen</h2>
+    <p>Choose <strong>Screen</strong> as the source on the Stream tab, then tap “Start streaming”. Android asks for permission to capture the screen; once you allow it, the whole screen is streamed.</p>
+    <ul>
+      <li>Audio is not streamed.</li>
+      <li>Protected content, such as DRM video, appears black.</li>
+      <li>The orientation stays as it was when streaming started, so don't rotate the screen while streaming.</li>
+    </ul>
+
+    <h2 id="key">7. Connection key</h2>
+    <p>A <strong>connection key is required by default</strong>. It's the part after <code>?key=</code> in the URL, and connections without the right key are refused. This keeps other people on the same network from watching your video.</p>
+    <ul>
+      <li>The key is shown on the Settings tab. “Regenerate key” makes a new one; old URLs stop working.</li>
+      <li>If you turn off “Require a key to connect”, URLs without a key (<code>http://IP:4747/</code> or <code>tcp://IP:4747</code>) work too — but then anyone on the same network can watch.</li>
+    </ul>
+    <div class="callout callout--warn">
+      <span class="callout__title">The connection is not encrypted</span>
+      <p>The key travels in the URL as plain text. Use the app on a network you trust, such as your home LAN or USB tethering.</p>
+    </div>
+
+    <h2 id="tabs">8. What each tab does</h2>
+    <p>Open the settings from the menu (≡) at the top right (in landscape they're always shown on the right). Camera options only appear if your phone's camera supports them, so what you see depends on the model.</p>
 
     <div class="table-wrap">
       <table>
         <thead><tr><th>Tab</th><th>What you can do</th></tr></thead>
         <tbody>
-          <tr><td>Stream</td><td>Start/stop streaming, connection URLs, resolution, frame rate and bitrate (changeable while streaming), video orientation, request a keyframe</td></tr>
-          <tr><td>Lens</td><td>Switch cameras (including individual ultra-wide and telephoto lenses), zoom, torch and torch strength</td></tr>
-          <tr><td>Focus</td><td>AF mode (AF-C video, AF-S, macro, manual) and manual focus distance. Tap the preview to focus and meter there; long-press to cancel</td></tr>
-          <tr><td>Exposure</td><td>ISO, shutter speed, exposure compensation, AE lock, flicker reduction</td></tr>
+          <tr><td>Stream</td><td>Source (camera / screen), start/stop, connection URLs, resolution, frame rate and bitrate (changeable while streaming), video orientation, request a keyframe</td></tr>
+          <tr><td>Mode</td><td>Use this device to send (camera) or to receive</td></tr>
+          <tr><td>Settings</td><td>Theme (system / light / dark), connection key, camera info, about (version, source code, licenses)</td></tr>
+          <tr><td>Lens</td><td>Switch cameras (including individual ultra-wide and telephoto lenses), zoom, flashlight (torch) and its brightness</td></tr>
+          <tr><td>Focus</td><td>AF mode (continuous for video, single, macro, manual) and focus distance in manual mode. Tap the preview to focus and expose on that spot; long-press to reset</td></tr>
+          <tr><td>Exposure</td><td>ISO, shutter speed, exposure compensation, AE lock, anti-flicker</td></tr>
           <tr><td>Color</td><td>White balance, manual color temperature, AWB lock, effects, tone map</td></tr>
-          <tr><td>Image</td><td>Stabilization, noise reduction, edge enhancement, scene modes, bokeh, auto framing</td></tr>
+          <tr><td>Image</td><td>Stabilization, noise reduction, edge enhancement, scene modes, bokeh, auto-framing</td></tr>
           <tr><td>Advanced</td><td>Face detection, corrections, test patterns, aperture, ND filter</td></tr>
-          <tr><td>Camera info</td><td>Detailed capabilities of the selected camera (for developers)</td></tr>
-          <tr><td>About</td><td>Version, source code, licenses</td></tr>
         </tbody>
       </table>
     </div>
@@ -134,16 +166,30 @@
     <h3>“Multi” and “Physical” lenses</h3>
     <p><strong>Multi</strong> is a camera that switches lenses automatically as you zoom. <strong>Physical</strong> uses one lens directly. On phones that can't output from a single physical lens, the app falls back to Multi automatically — pick the lens with the zoom level instead.</p>
 
-    <h2 id="trouble">6. Troubleshooting</h2>
+    <h2 id="trouble">9. Troubleshooting</h2>
 
     <details>
       <summary>Nothing shows up in OBS / can't connect</summary>
       <ul>
         <li>Make sure you've tapped “Start streaming” in the app.</li>
         <li>Make sure the phone and PC are on the same network (USB tethering, or the same Wi-Fi).</li>
-        <li>Check that the OBS “Input” matches the URL the app shows <strong>right now</strong>. The IP address can change when you reconnect USB.</li>
+        <li>Check that the OBS “Input” matches the URL the app shows <strong>right now</strong>. The IP address can change when you reconnect USB, and the URL changes when you regenerate the key.</li>
+        <li>Make sure the URL includes the <code>?key=…</code> part at the end. Without the key the connection is refused.</li>
         <li>On Android 17 and later, allow “local network access”. If you denied it, change it in Settings → Apps → MobileWebCamera → Permissions.</li>
         <li>A PC firewall, or office, school or public Wi-Fi, may block the connection. Use USB in that case.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>The receiver says “Connection refused”</summary>
+      <p>The connection key is missing or wrong. Enter the key shown on the Settings tab of the sending device again.</p>
+    </details>
+
+    <details>
+      <summary>The sending device isn't listed in Receive mode</summary>
+      <ul>
+        <li>Make sure “Start streaming” is on for the sending device. Only devices that are streaming are listed.</li>
+        <li>Make sure both are on the same Wi-Fi. Some routers keep devices from finding each other; type the IP address instead.</li>
       </ul>
     </details>
 
@@ -151,7 +197,7 @@
       <summary>Video takes a long time to appear / high latency</summary>
       <ul>
         <li>Set OBS “Network Buffering” to <code>0</code> MB.</li>
-        <li>Put <code>analyzeduration=500000</code> in “FFmpeg Options”.</li>
+        <li>Put <code>fflags=nobuffer flags=low_delay probesize=32768 analyzeduration=0</code> in “FFmpeg Options”.</li>
         <li>USB has lower latency than Wi-Fi.</li>
       </ul>
     </details>

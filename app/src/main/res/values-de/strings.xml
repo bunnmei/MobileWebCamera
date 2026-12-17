@@ -178,4 +178,33 @@
     <string name="about_oss_hint">Diese App verwendet die folgende Open-Source-Software.</string>
     <string name="about_show_license">Volltext anzeigen</string>
     <string name="about_hide_license">Volltext ausblenden</string>
+    <string name="mode_send">Senden (Kamera)</string>
+    <string name="mode_receive">Empfangen</string>
+    <string name="receiver_title">Von einem anderen Gerät empfangen</string>
+    <string name="receiver_searching">Suche nach Geräten in diesem Netzwerk…</string>
+    <string name="receiver_manual_ip">IP-Adresse</string>
+    <string name="receiver_connect">Verbinden</string>
+    <string name="receiver_disconnect">Trennen</string>
+    <string name="receiver_error">Wiedergabefehler: %1$s</string>
+    <string name="tab_mode">Modus</string>
+    <string name="source_title">Quelle</string>
+    <string name="source_camera">Kamera</string>
+    <string name="source_screen">Bildschirm</string>
+    <string name="screen_hint">Überträgt den Bildschirm dieses Geräts. Geschützte Inhalte (z. B. DRM-Videos) erscheinen schwarz. Ändere während des Streamings nicht die Bildschirmausrichtung.</string>
+    <string name="obs_hint_key">OBS: Medienquelle → „Lokale Datei“ deaktivieren → URL oben bei Eingabe einfügen (Eingabeformat kann leer bleiben). Für geringe Latenz Netzwerkpufferung auf 0 und FFmpeg-Optionen auf fflags=nobuffer flags=low_delay probesize=32768 analyzeduration=0 setzen</string>
+    <string name="access_title">Zugriffsbeschränkung</string>
+    <string name="access_enable">Schlüssel zum Verbinden verlangen</string>
+    <string name="access_key">Verbindungsschlüssel</string>
+    <string name="access_regenerate">Schlüssel neu erzeugen</string>
+    <string name="access_hint_on">Nur Clients, die sich mit http://…/?key=SCHLÜSSEL verbinden, können zusehen. Die Verbindung ist nicht verschlüsselt – nutze sie nur in einem vertrauenswürdigen Netzwerk.</string>
+    <string name="access_hint_off">Jeder im selben Netzwerk kann den Stream ansehen.</string>
+    <string name="receiver_key_rejected">Verbindung abgelehnt: Verbindungsschlüssel fehlt oder ist falsch</string>
+    <string name="receiver_key">Verbindungsschlüssel (falls nötig)</string>
+    <string name="tab_settings">Einstellungen</string>
+    <string name="settings_theme">Design</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="mode_send_desc">Überträgt die Kamera dieses Geräts an einen PC oder ein anderes Gerät</string>
+    <string name="mode_receive_desc">Empfängt und zeigt Video von einem anderen Gerät</string>
 </resources>

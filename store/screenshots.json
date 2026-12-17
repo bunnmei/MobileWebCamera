@@ -1,14 +1,16 @@
 {
   "ja": [
     { "img": "raw/01.png", "title": "スマホが PC の Web カメラに", "sub": "USB か Wi-Fi でつなぐだけ" },
-    { "img": "raw/02.png", "title": "OBS でそのまま受信", "sub": "表示された URL を入れるだけ。PC にソフトは不要" },
+    { "img": "raw/02-stream.png", "title": "OBS でそのまま受信", "sub": "URL を入れるだけ。画面の配信にも対応" },
     { "img": "raw/03.png", "title": "レンズもズームも自由自在", "sub": "超広角・望遠を切り替え" },
-    { "img": "raw/04.png", "title": "ピントも露出も手動で", "sub": "マニュアルフォーカス・ISO・シャッタースピード" }
+    { "img": "raw/04.png", "title": "ピントも露出も手動で", "sub": "マニュアルフォーカス・ISO・シャッタースピード" },
+    { "img": "raw/05-mode.png", "title": "別のスマホでも受信できる", "sub": "同じアプリを入れて「受信」を選ぶだけ" }
   ],
   "en": [
     { "img": "raw/01.png", "title": "Your phone, now a PC webcam", "sub": "Just connect by USB or Wi-Fi" },
-    { "img": "raw/02.png", "title": "Receive it right in OBS", "sub": "Paste the URL. Nothing to install on the PC" },
+    { "img": "raw/02-stream.png", "title": "Receive it right in OBS", "sub": "Paste the URL. Stream the camera or the screen" },
     { "img": "raw/03.png", "title": "Every lens, any zoom", "sub": "Switch between ultra-wide and telephoto" },
-    { "img": "raw/04.png", "title": "Full manual control", "sub": "Manual focus, ISO and shutter speed" }
+    { "img": "raw/04.png", "title": "Full manual control", "sub": "Manual focus, ISO and shutter speed" },
+    { "img": "raw/05-mode.png", "title": "Watch on another phone too", "sub": "Install the same app and choose Receive" }
   ]
 }

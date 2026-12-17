@@ -52,7 +52,7 @@ class H264Encoder(
     val swapped: Boolean = initialRotation % 180 == 90
     val width: Int = if (swapped) inputHeight else inputWidth
     val height: Int = if (swapped) inputWidth else inputHeight
-    private val codec: MediaCodec
+    private var codec: MediaCodec
     private val codecSurface: Surface
     private val rotator: GlRotator
 
@@ -74,38 +74,45 @@ class H264Encoder(
 
     init {
         val name = EncoderSupport.codecName()
-        codec = if (name != null) MediaCodec.createByCodecName(name) else MediaCodec.createEncoderByType(EncoderSupport.MIME)
+        fun createCodec(): MediaCodec =
+            if (name != null) MediaCodec.createByCodecName(name) else MediaCodec.createEncoderByType(EncoderSupport.MIME)
+        codec = createCodec()
         val caps = codec.codecInfo.getCapabilitiesForType(EncoderSupport.MIME)
 
-        val format = MediaFormat.createVideoFormat(EncoderSupport.MIME, width, height).apply {
+        // 端末によっては任意キーの 1 つで configure が失敗する。失敗したら 1 つずつ外して、通る最大の組み合わせで作る
+        fun buildFormat(skip: Set<String>): MediaFormat = MediaFormat.createVideoFormat(EncoderSupport.MIME, width, height).apply {
             setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
             setInteger(MediaFormat.KEY_BIT_RATE, bitrate)
             setInteger(MediaFormat.KEY_FRAME_RATE, fps)
             setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
             // カメラ切替中などフレームが止まっても配信が途切れないよう前フレームを繰り返す
-            setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 1_000_000L / fps * 3)
-            setInteger(MediaFormat.KEY_PRIORITY, 0)
-            setInteger(MediaFormat.KEY_LATENCY, 1)
-            if (caps.encoderCapabilities?.isBitrateModeSupported(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR) == true) {
+            if (OPT_REPEAT !in skip) setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 1_000_000L / fps * 3)
+            if (OPT_PRIORITY !in skip) setInteger(MediaFormat.KEY_PRIORITY, 0)
+            if (OPT_LATENCY !in skip) setInteger(MediaFormat.KEY_LATENCY, 1)
+            if (OPT_CBR !in skip &&
+                caps.encoderCapabilities?.isBitrateModeSupported(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR) == true
+            ) {
                 setInteger(MediaFormat.KEY_BITRATE_MODE, MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR)
             }
             // どのデコーダでも再生できるよう Baseline を優先。B フレームも出ないので低遅延。
-            val baseline = caps.profileLevels.any {
-                it.profile == MediaCodecInfo.CodecProfileLevel.AVCProfileConstrainedBaseline
+            if (OPT_PROFILE !in skip) {
+                val baseline = caps.profileLevels.any {
+                    it.profile == MediaCodecInfo.CodecProfileLevel.AVCProfileConstrainedBaseline
+                }
+                val profile = if (baseline) MediaCodecInfo.CodecProfileLevel.AVCProfileConstrainedBaseline
+                else MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline
+                if (caps.profileLevels.any { it.profile == profile }) {
+                    setInteger(MediaFormat.KEY_PROFILE, profile)
+                }
             }
-            val profile = if (baseline) MediaCodecInfo.CodecProfileLevel.AVCProfileConstrainedBaseline
-            else MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline
-            if (caps.profileLevels.any { it.profile == profile }) {
-                setInteger(MediaFormat.KEY_PROFILE, profile)
-            }
-            if (Build.VERSION.SDK_INT >= 30 &&
+            if (OPT_LOW_LATENCY !in skip && Build.VERSION.SDK_INT >= 30 &&
                 caps.isFeatureSupported(MediaCodecInfo.CodecCapabilities.FEATURE_LowLatency)
             ) {
                 setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
             }
         }
 
-        codec.setCallback(object : MediaCodec.Callback() {
+        val callback = object : MediaCodec.Callback() {
             override fun onInputBufferAvailable(codec: MediaCodec, index: Int) = Unit
 
             override fun onOutputBufferAvailable(codec: MediaCodec, index: Int, info: MediaCodec.BufferInfo) {
@@ -146,12 +153,26 @@ class H264Encoder(
                     codecConfig = a + b
                 }
             }
-        }, handler)
+        }
 
-        codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+        fun tryConfigure(skip: Set<String>): Boolean = try {
+            codec.setCallback(callback, handler)
+            codec.configure(buildFormat(skip), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+            Log.i(TAG, "configured (skipped options: $skip)")
+            true
+        } catch (e: MediaCodec.CodecException) {
+            Log.w(TAG, "configure failed (skipped options: $skip)", e)
+            codec.release()
+            codec = createCodec()
+            false
+        }
+        if (!tryConfigure(emptySet())) {
+            val ok = OPTIONAL_KEYS.any { tryConfigure(setOf(it)) } || tryConfigure(OPTIONAL_KEYS.toSet())
+            check(ok) { "H.264 encoder configure failed" }
+        }
         codecSurface = codec.createInputSurface()
         rotator = try {
-            GlRotator(inputWidth, inputHeight, codecSurface).also { it.rotation = initialRotation }
+            GlRotator(inputWidth, inputHeight, codecSurface, repeatFps = fps).also { it.rotation = initialRotation }
         } catch (e: Exception) {
             codec.release()
             codecSurface.release()
@@ -189,5 +210,12 @@ class H264Encoder(
 
     private companion object {
         const val TAG = "H264Encoder"
+        const val OPT_REPEAT = "repeat-previous-frame"
+        const val OPT_PRIORITY = "priority"
+        const val OPT_LATENCY = "latency"
+        const val OPT_CBR = "cbr"
+        const val OPT_PROFILE = "profile"
+        const val OPT_LOW_LATENCY = "low-latency"
+        val OPTIONAL_KEYS = listOf(OPT_REPEAT, OPT_PRIORITY, OPT_LATENCY, OPT_CBR, OPT_PROFILE, OPT_LOW_LATENCY)
     }
 }

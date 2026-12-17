@@ -178,4 +178,33 @@
     <string name="about_oss_hint">本应用使用了以下开源软件。</string>
     <string name="about_show_license">显示全文</string>
     <string name="about_hide_license">收起全文</string>
+    <string name="mode_send">发送（相机）</string>
+    <string name="mode_receive">接收</string>
+    <string name="receiver_title">从其他设备接收</string>
+    <string name="receiver_searching">正在搜索此网络中的设备…</string>
+    <string name="receiver_manual_ip">IP 地址</string>
+    <string name="receiver_connect">连接</string>
+    <string name="receiver_disconnect">断开</string>
+    <string name="receiver_error">播放错误：%1$s</string>
+    <string name="tab_mode">模式</string>
+    <string name="source_title">来源</string>
+    <string name="source_camera">相机</string>
+    <string name="source_screen">屏幕</string>
+    <string name="screen_hint">推流此设备的屏幕。受保护的内容（如 DRM 视频）会显示为黑色。推流期间请勿改变屏幕方向。</string>
+    <string name="obs_hint_key">OBS：媒体源 → 关闭“本地文件” → 在“输入”中粘贴上方 URL（输入格式可留空）。要降低延迟，请将“网络缓冲”设为 0，并在“FFmpeg 选项”中填写 fflags=nobuffer flags=low_delay probesize=32768 analyzeduration=0</string>
+    <string name="access_title">访问限制</string>
+    <string name="access_enable">连接时需要密钥</string>
+    <string name="access_key">连接密钥</string>
+    <string name="access_regenerate">重新生成密钥</string>
+    <string name="access_hint_on">只有通过 http://…/?key=密钥 连接的客户端才能观看。通信未加密，请在可信的网络中使用。</string>
+    <string name="access_hint_off">同一网络中的任何人都可以观看。</string>
+    <string name="receiver_key_rejected">连接被拒绝：缺少连接密钥或密钥错误</string>
+    <string name="receiver_key">连接密钥（如需要）</string>
+    <string name="tab_settings">设置</string>
+    <string name="settings_theme">主题</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <string name="mode_send_desc">将此设备的相机画面推流到电脑或其他设备</string>
+    <string name="mode_receive_desc">接收并显示其他设备推流的视频</string>
 </resources>
