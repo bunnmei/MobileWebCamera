@@ -7,7 +7,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -15,6 +18,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import kotlin.math.exp
 import kotlin.math.ln
@@ -32,6 +37,25 @@ fun SectionTitle(text: String) {
 @Composable
 fun Hint(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** 幅に収まらないときに [minFontSize] まで文字を縮めるテキスト（色は LocalContentColor） */
+@Composable
+fun FitText(
+    text: String,
+    style: TextStyle,
+    minFontSize: TextUnit,
+    maxLines: Int = 1,
+) {
+    val color = LocalContentColor.current
+    BasicText(
+        text,
+        maxLines = maxLines,
+        softWrap = maxLines > 1,
+        color = { color },
+        style = style,
+        autoSize = TextAutoSize.StepBased(minFontSize = minFontSize, maxFontSize = style.fontSize),
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)

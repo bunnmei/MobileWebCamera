@@ -178,4 +178,33 @@
     <string name="about_oss_hint">Esta aplicación usa el siguiente software de código abierto.</string>
     <string name="about_show_license">Mostrar texto completo</string>
     <string name="about_hide_license">Ocultar texto completo</string>
+    <string name="mode_send">Enviar (cámara)</string>
+    <string name="mode_receive">Recibir</string>
+    <string name="receiver_title">Recibir de otro dispositivo</string>
+    <string name="receiver_searching">Buscando dispositivos en esta red…</string>
+    <string name="receiver_manual_ip">Dirección IP</string>
+    <string name="receiver_connect">Conectar</string>
+    <string name="receiver_disconnect">Desconectar</string>
+    <string name="receiver_error">Error de reproducción: %1$s</string>
+    <string name="tab_mode">Modo</string>
+    <string name="source_title">Origen</string>
+    <string name="source_camera">Cámara</string>
+    <string name="source_screen">Pantalla</string>
+    <string name="screen_hint">Transmite la pantalla de este dispositivo. El contenido protegido (p. ej., vídeo con DRM) se ve en negro. No cambies la orientación de la pantalla mientras transmites.</string>
+    <string name="obs_hint_key">OBS: Fuente multimedia → desactiva «Archivo local» → pega la URL de arriba en Entrada (el formato de entrada puede quedar vacío). Para baja latencia, pon Almacenamiento en búfer de red en 0 y Opciones de FFmpeg en fflags=nobuffer flags=low_delay probesize=32768 analyzeduration=0</string>
+    <string name="access_title">Control de acceso</string>
+    <string name="access_enable">Exigir una clave para conectarse</string>
+    <string name="access_key">Clave de conexión</string>
+    <string name="access_regenerate">Regenerar clave</string>
+    <string name="access_hint_on">Solo pueden verlo los clientes que se conecten con http://…/?key=CLAVE. La conexión no está cifrada; úsala en una red de confianza.</string>
+    <string name="access_hint_off">Cualquiera en la misma red puede ver la transmisión.</string>
+    <string name="receiver_key_rejected">Conexión rechazada: falta la clave de conexión o es incorrecta</string>
+    <string name="receiver_key">Clave de conexión (si se requiere)</string>
+    <string name="tab_settings">Ajustes</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="mode_send_desc">Transmite la cámara de este dispositivo a un PC u otro dispositivo</string>
+    <string name="mode_receive_desc">Recibe y muestra vídeo de otro dispositivo</string>
 </resources>

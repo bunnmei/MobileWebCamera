@@ -16,9 +16,9 @@ android {
         minSdk = 28
         targetSdk = 37
         // リリースのたびに 1 以上増やす（Play は同じ・小さい番号を受け付けない）
-        versionCode = 4
+        versionCode = 5
         // CI (GitHub Actions) ではタグ名 (v1.2.0 → 1.2.0) を使う
-        versionName = System.getenv("VERSION_NAME") ?: "1.1.0"
+        versionName = System.getenv("VERSION_NAME") ?: "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

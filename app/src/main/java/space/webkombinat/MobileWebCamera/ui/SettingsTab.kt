@@ -1,7 +1,12 @@
 package space.webkombinat.MobileWebCamera.ui
 
 import androidx.annotation.StringRes
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -59,5 +64,44 @@ fun AccessSection(
             OutlinedButton(onClick = onRegenerate) { Text(stringResource(R.string.access_regenerate)) }
         }
         Hint(stringResource(if (enabled) R.string.access_hint_on else R.string.access_hint_off))
+    }
+}
+
+/** 設定タブから開く下位画面 */
+enum class SettingsPage(@StringRes val title: Int) {
+    NONE(R.string.tab_settings),
+    INFO(R.string.tab_info),
+    ABOUT(R.string.tab_about),
+}
+
+/** 下位画面への入口（タップで開く行） */
+@Composable
+fun SettingsMenu(pages: List<SettingsPage>, onOpen: (SettingsPage) -> Unit) {
+    Column {
+        HorizontalDivider(Modifier.padding(top = 12.dp))
+        pages.forEach { p ->
+            Row(
+                Modifier.fillMaxWidth().clickable { onOpen(p) }.padding(vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(p.title), Modifier.weight(1f))
+                Text("›", style = MaterialTheme.typography.titleLarge)
+            }
+            HorizontalDivider()
+        }
+    }
+}
+
+/** 下位画面の見出し。タップまたは戻るキーで設定一覧へ戻る */
+@Composable
+fun SubPageHeader(title: String, onBack: () -> Unit) {
+    BackHandler(onBack = onBack)
+    Column {
+        Text(
+            "‹  $title",
+            Modifier.fillMaxWidth().clickable(onClick = onBack).padding(horizontal = 12.dp, vertical = 14.dp),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        HorizontalDivider()
     }
 }

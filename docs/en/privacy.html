@@ -28,10 +28,10 @@
 
   <main>
     <h1 class="page-title">Privacy Policy</h1>
-    <p class="page-meta">MobileWebCamera · Effective and last updated: October 16, 2026</p>
+    <p class="page-meta">MobileWebCamera · Effective: October 16, 2026 · Last updated: December 17, 2026</p>
 
     <div class="summary">
-      <p><strong>This app does not collect any personal information.</strong> Camera video is sent only, and directly, to the devices you connect yourself, such as your PC. It is never sent to the developer or to any outside server.</p>
+      <p><strong>This app does not collect any personal information.</strong> Camera or screen video is sent only, and directly, to the devices you connect yourself, such as your PC. It is never sent to the developer or to any outside server.</p>
     </div>
 
     <p>This Privacy Policy explains how the Android app “MobileWebCamera” (the “App”), provided by bunnmei (the “developer”), handles user information.</p>
@@ -45,30 +45,39 @@
       <li>The developer runs no servers, and the App never communicates with the developer.</li>
     </ul>
 
-    <h2>2. How camera video is handled</h2>
+    <h2>2. How video is handled</h2>
     <ul>
-      <li>Video is encoded to H.264 on your device, only while you have streaming turned on (“Start streaming”).</li>
+      <li>Video (from the camera, or from the screen when you choose “Screen” as the source) is encoded to H.264 on your device, only while you have streaming turned on (“Start streaming”).</li>
       <li>The encoded video is sent <strong>directly</strong> to devices that connect to the App over USB tethering or the same Wi-Fi network — for example, a PC running OBS or VLC. It does not pass through any server on the internet.</li>
       <li>The App does not save photos or videos to your device. If you want a recording, make it in the receiving software (such as OBS).</li>
-      <li>The App does not use the microphone.</li>
+      <li>The App does not use the microphone or capture device audio.</li>
+      <li>In Receive mode, the App only plays video from the sending device you choose; it does not save it.</li>
     </ul>
 
     <div class="callout callout--warn">
       <span class="callout__title">Who can see the stream</span>
-      <p>While streaming, any device on the same network can receive the video by connecting to the URL the App shows. The video stream is not password-protected or encrypted.</p>
+      <p>By default, only devices that know the connection key in the URL can receive the video. If you turn off the key in Settings, any device on the same network can receive it.</p>
+      <p>The video stream is not encrypted, and the key travels in the URL as plain text.</p>
       <p>Use the App on a network you trust, such as your home network, or over USB tethering, and tap “Stop streaming” when you're done. We don't recommend using it on public Wi-Fi.</p>
     </div>
 
-    <h2>3. Permissions and why they're needed</h2>
+    <h2>3. Announcing on your network, and what is stored on the device</h2>
+    <ul>
+      <li>While streaming, the App announces the name “MobileWebCamera-&lt;device model&gt;” and its port on the local network (mDNS / NSD) so that devices in Receive mode can find it. The announcement stops when streaming stops.</li>
+      <li>In Receive mode, the App listens for these announcements to find streaming devices on the same network.</li>
+      <li>Your theme, mode, connection key and the last key you entered for receiving are stored only on the device so they're there next time. The connection key is excluded from Android backups.</li>
+    </ul>
+
+    <h2>4. Permissions and why they're needed</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Permission</th><th>Why it's needed</th></tr></thead>
         <tbody>
           <tr><td>Camera</td><td>To capture video</td></tr>
-          <tr><td>Internet</td><td>To accept connections from your PC and send video to it (Android requires this permission for any network communication; the App does not connect to servers on the internet)</td></tr>
+          <tr><td>Internet</td><td>To accept connections from your PC or another device and send video to it, and to receive video in Receive mode (Android requires this permission for any network communication; the App does not connect to servers on the internet)</td></tr>
           <tr><td>Network / Wi-Fi state</td><td>To show the addresses (IP addresses) your PC can connect to</td></tr>
-          <tr><td>Local network access</td><td>On Android 17 and later, to accept connections from a PC on the same network</td></tr>
-          <tr><td>Foreground service (camera)</td><td>To keep streaming after you leave the App</td></tr>
+          <tr><td>Local network access</td><td>On Android 17 and later, to communicate with PCs and devices on the same network</td></tr>
+          <tr><td>Foreground service (camera, screen capture)</td><td>To keep streaming after you leave the App. Screen streaming only happens after you allow it in Android's confirmation dialog each time</td></tr>
           <tr><td>Prevent sleep</td><td>To keep the device from sleeping and stopping the video while streaming</td></tr>
           <tr><td>Notifications</td><td>To show that streaming is on in the notification shade</td></tr>
         </tbody>
@@ -76,17 +85,17 @@
     </div>
     <p>Anything obtained through these permissions is used on your device only for the purposes above, and is never sent to the developer or any third party.</p>
 
-    <h2>4. Sharing with third parties</h2>
+    <h2>5. Sharing with third parties</h2>
     <p>Because the developer holds no user information, none is shared with third parties.</p>
     <p>If you got the App from Google Play, Google handles information such as downloads under its own privacy policy. See the <a href="https://policies.google.com/privacy?hl=en">Google Privacy Policy</a> for details.</p>
 
-    <h2>5. Children</h2>
+    <h2>6. Children</h2>
     <p>The App is not directed primarily at children, and it does not collect personal information from anyone, regardless of age.</p>
 
-    <h2>6. Changes to this policy</h2>
+    <h2>7. Changes to this policy</h2>
     <p>We may update this policy, for example when the App's features change. When we do, we'll update this page and the “last updated” date above.</p>
 
-    <h2>7. Contact</h2>
+    <h2>8. Contact</h2>
     <p>For questions about this policy, please contact us through <a href="https://github.com/bunnmei/MobileWebCamera/issues">GitHub Issues</a>.</p>
     <p>The App's source code is available on <a href="https://github.com/bunnmei/MobileWebCamera">GitHub</a>.</p>
   </main>

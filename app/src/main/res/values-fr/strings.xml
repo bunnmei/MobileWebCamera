@@ -178,4 +178,33 @@
     <string name="about_oss_hint">Cette application utilise les logiciels open source suivants.</string>
     <string name="about_show_license">Afficher le texte complet</string>
     <string name="about_hide_license">Masquer le texte complet</string>
+    <string name="mode_send">Envoyer (caméra)</string>
+    <string name="mode_receive">Recevoir</string>
+    <string name="receiver_title">Recevoir depuis un autre appareil</string>
+    <string name="receiver_searching">Recherche d\'appareils sur ce réseau…</string>
+    <string name="receiver_manual_ip">Adresse IP</string>
+    <string name="receiver_connect">Se connecter</string>
+    <string name="receiver_disconnect">Se déconnecter</string>
+    <string name="receiver_error">Erreur de lecture : %1$s</string>
+    <string name="tab_mode">Mode</string>
+    <string name="source_title">Source</string>
+    <string name="source_camera">Caméra</string>
+    <string name="source_screen">Écran</string>
+    <string name="screen_hint">Diffuse l\'écran de cet appareil. Les contenus protégés (vidéos DRM, etc.) apparaissent en noir. Ne changez pas l\'orientation de l\'écran pendant la diffusion.</string>
+    <string name="obs_hint_key">OBS : Source média → désactivez « Fichier local » → collez l\'URL ci-dessus dans Entrée (le format d\'entrée peut rester vide). Pour une faible latence, réglez la mise en mémoire tampon réseau sur 0 et les options FFmpeg sur fflags=nobuffer flags=low_delay probesize=32768 analyzeduration=0</string>
+    <string name="access_title">Contrôle d\'accès</string>
+    <string name="access_enable">Exiger une clé pour se connecter</string>
+    <string name="access_key">Clé de connexion</string>
+    <string name="access_regenerate">Régénérer la clé</string>
+    <string name="access_hint_on">Seuls les clients connectés avec http://…/?key=CLÉ peuvent regarder. La connexion n\'est pas chiffrée : utilisez-la sur un réseau de confiance.</string>
+    <string name="access_hint_off">Tout le monde sur le même réseau peut regarder le flux.</string>
+    <string name="receiver_key_rejected">Connexion refusée : clé de connexion absente ou incorrecte</string>
+    <string name="receiver_key">Clé de connexion (si nécessaire)</string>
+    <string name="tab_settings">Paramètres</string>
+    <string name="settings_theme">Thème</string>
+    <string name="theme_system">Système</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="mode_send_desc">Diffuse la caméra de cet appareil vers un PC ou un autre appareil</string>
+    <string name="mode_receive_desc">Reçoit et affiche la vidéo d\'un autre appareil</string>
 </resources>

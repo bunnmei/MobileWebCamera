@@ -1,6 +1,7 @@
 package space.webkombinat.MobileWebCamera.util
 
 import android.content.Context
+import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +24,7 @@ class AppModeRepository @Inject constructor(@ApplicationContext context: Context
 
     fun set(mode: AppMode) {
         _mode.value = mode
-        prefs.edit().putString(KEY, mode.name).apply()
+        prefs.edit { putString(KEY, mode.name) }
     }
 
     private companion object {

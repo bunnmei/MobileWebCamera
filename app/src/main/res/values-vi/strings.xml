@@ -178,4 +178,33 @@
     <string name="about_oss_hint">Ứng dụng này sử dụng các phần mềm nguồn mở sau.</string>
     <string name="about_show_license">Hiện toàn văn</string>
     <string name="about_hide_license">Ẩn toàn văn</string>
+    <string name="mode_send">Gửi (camera)</string>
+    <string name="mode_receive">Nhận</string>
+    <string name="receiver_title">Nhận từ thiết bị khác</string>
+    <string name="receiver_searching">Đang tìm thiết bị trong mạng này…</string>
+    <string name="receiver_manual_ip">Địa chỉ IP</string>
+    <string name="receiver_connect">Kết nối</string>
+    <string name="receiver_disconnect">Ngắt kết nối</string>
+    <string name="receiver_error">Lỗi phát: %1$s</string>
+    <string name="tab_mode">Chế độ</string>
+    <string name="source_title">Nguồn</string>
+    <string name="source_camera">Camera</string>
+    <string name="source_screen">Màn hình</string>
+    <string name="screen_hint">Phát màn hình của thiết bị này. Nội dung được bảo vệ (vd. video DRM) sẽ hiển thị màu đen. Đừng đổi hướng màn hình khi đang phát.</string>
+    <string name="obs_hint_key">OBS: Nguồn phương tiện → tắt “Tệp cục bộ” → dán URL ở trên vào Đầu vào (Định dạng đầu vào có thể để trống). Để giảm độ trễ, đặt Bộ đệm mạng là 0 và Tùy chọn FFmpeg là fflags=nobuffer flags=low_delay probesize=32768 analyzeduration=0</string>
+    <string name="access_title">Giới hạn truy cập</string>
+    <string name="access_enable">Yêu cầu khóa để kết nối</string>
+    <string name="access_key">Khóa kết nối</string>
+    <string name="access_regenerate">Tạo lại khóa</string>
+    <string name="access_hint_on">Chỉ máy khách kết nối bằng http://…/?key=KHÓA mới xem được. Kết nối không được mã hóa, hãy dùng trong mạng đáng tin cậy.</string>
+    <string name="access_hint_off">Bất kỳ ai trong cùng mạng đều có thể xem.</string>
+    <string name="receiver_key_rejected">Kết nối bị từ chối: thiếu khóa kết nối hoặc khóa sai</string>
+    <string name="receiver_key">Khóa kết nối (nếu cần)</string>
+    <string name="tab_settings">Cài đặt</string>
+    <string name="settings_theme">Giao diện</string>
+    <string name="theme_system">Hệ thống</string>
+    <string name="theme_light">Sáng</string>
+    <string name="theme_dark">Tối</string>
+    <string name="mode_send_desc">Phát camera của thiết bị này tới PC hoặc thiết bị khác</string>
+    <string name="mode_receive_desc">Nhận và hiển thị video từ thiết bị khác</string>
 </resources>

@@ -178,4 +178,33 @@
     <string name="about_oss_hint">Este app usa os seguintes softwares de código aberto.</string>
     <string name="about_show_license">Mostrar texto completo</string>
     <string name="about_hide_license">Ocultar texto completo</string>
+    <string name="mode_send">Enviar (câmera)</string>
+    <string name="mode_receive">Receber</string>
+    <string name="receiver_title">Receber de outro dispositivo</string>
+    <string name="receiver_searching">Procurando dispositivos nesta rede…</string>
+    <string name="receiver_manual_ip">Endereço IP</string>
+    <string name="receiver_connect">Conectar</string>
+    <string name="receiver_disconnect">Desconectar</string>
+    <string name="receiver_error">Erro de reprodução: %1$s</string>
+    <string name="tab_mode">Modo</string>
+    <string name="source_title">Origem</string>
+    <string name="source_camera">Câmera</string>
+    <string name="source_screen">Tela</string>
+    <string name="screen_hint">Transmite a tela deste dispositivo. Conteúdo protegido (ex.: vídeo com DRM) aparece preto. Não mude a orientação da tela durante a transmissão.</string>
+    <string name="obs_hint_key">OBS: Fonte de mídia → desative “Arquivo local” → cole a URL acima em Entrada (o formato de entrada pode ficar vazio). Para baixa latência, defina Buffer de rede como 0 e Opções do FFmpeg como fflags=nobuffer flags=low_delay probesize=32768 analyzeduration=0</string>
+    <string name="access_title">Controle de acesso</string>
+    <string name="access_enable">Exigir uma chave para conectar</string>
+    <string name="access_key">Chave de conexão</string>
+    <string name="access_regenerate">Gerar nova chave</string>
+    <string name="access_hint_on">Só clientes que se conectarem com http://…/?key=CHAVE podem assistir. A conexão não é criptografada; use em uma rede confiável.</string>
+    <string name="access_hint_off">Qualquer pessoa na mesma rede pode assistir à transmissão.</string>
+    <string name="receiver_key_rejected">Conexão recusada: a chave de conexão está ausente ou incorreta</string>
+    <string name="receiver_key">Chave de conexão (se necessária)</string>
+    <string name="tab_settings">Configurações</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="mode_send_desc">Transmite a câmera deste dispositivo para um PC ou outro dispositivo</string>
+    <string name="mode_receive_desc">Recebe e exibe vídeo de outro dispositivo</string>
 </resources>

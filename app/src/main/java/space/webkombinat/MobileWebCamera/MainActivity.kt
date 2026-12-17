@@ -1,7 +1,6 @@
 package space.webkombinat.MobileWebCamera
 
 import android.content.res.Configuration
-import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -21,14 +20,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.drawable.toDrawable
 import dagger.hilt.android.AndroidEntryPoint
 import space.webkombinat.MobileWebCamera.receiver.ReceiverHost
 import space.webkombinat.MobileWebCamera.ui.CameraScreen
 import space.webkombinat.MobileWebCamera.ui.theme.MobileWebCameraTheme
 import space.webkombinat.MobileWebCamera.util.AppMode
 import space.webkombinat.MobileWebCamera.util.AppModeRepository
-import space.webkombinat.MobileWebCamera.util.ThemeMode
 import space.webkombinat.MobileWebCamera.util.ThemeModeRepository
+import space.webkombinat.MobileWebCamera.util.isDark
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -40,24 +40,17 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // Compose が描画されるまでの一瞬、白い背景が見えないように先にテーマ色を敷く
-        val startDark = when (themeRepo.mode.value) {
-            ThemeMode.SYSTEM -> (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-            ThemeMode.LIGHT -> false
-            ThemeMode.DARK -> true
-        }
-        window.setBackgroundDrawable(ColorDrawable(if (startDark) 0xFF141218.toInt() else 0xFFFEF7FF.toInt()))
+        val systemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val startDark = themeRepo.mode.value.isDark(systemDark)
+        window.setBackgroundDrawable((if (startDark) 0xFF141218.toInt() else 0xFFFEF7FF.toInt()).toDrawable())
         setContent {
             val theme by themeRepo.mode.collectAsState()
-            val dark = when (theme) {
-                ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
-            }
+            val dark = theme.isDark(isSystemInDarkTheme())
             MobileWebCameraTheme(darkTheme = dark) {
                 // バーの背後（ウィンドウ背景）とバーの色をテーマの背景色にそろえ、アイコン色もテーマに合わせる
                 val bg = MaterialTheme.colorScheme.background.toArgb()
                 DisposableEffect(bg, dark) {
-                    window.setBackgroundDrawable(ColorDrawable(bg))
+                    window.setBackgroundDrawable(bg.toDrawable())
                     enableEdgeToEdge(
                         statusBarStyle = SystemBarStyle.auto(bg, bg) { dark },
                         navigationBarStyle = SystemBarStyle.auto(bg, bg) { dark },

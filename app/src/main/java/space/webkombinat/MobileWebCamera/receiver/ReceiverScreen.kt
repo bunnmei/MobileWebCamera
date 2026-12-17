@@ -42,6 +42,9 @@ import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import space.webkombinat.MobileWebCamera.R
+import space.webkombinat.MobileWebCamera.util.UiText
+import space.webkombinat.MobileWebCamera.util.asString
+import space.webkombinat.MobileWebCamera.util.text
 
 @Composable
 fun ReceiverScreen(vm: ReceiverViewModel = hiltViewModel()) {
@@ -92,7 +95,7 @@ fun ReceiverScreen(vm: ReceiverViewModel = hiltViewModel()) {
 @Composable
 private fun Player(url: String, onClose: () -> Unit) {
     val context = LocalContext.current
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<UiText?>(null) }
     val player = remember(url) {
         val load = DefaultLoadControl.Builder()
             // 低遅延優先: 再生開始 100ms / 再バッファ後 250ms
@@ -108,10 +111,10 @@ private fun Player(url: String, onClose: () -> Unit) {
                         .any { it.responseCode == 403 }
                     if (forbidden) {
                         // 接続キーが違う/必要: 再試行しても同じなので止める
-                        error = context.getString(R.string.receiver_key_rejected)
+                        error = text(R.string.receiver_key_rejected)
                         return
                     }
-                    error = context.getString(R.string.receiver_error, e.message ?: e.errorCodeName)
+                    error = text(R.string.receiver_error, e.message ?: e.errorCodeName)
                     // 送信側が止まった/切れたときは少し待って再接続
                     handler.postDelayed({ prepare() }, 2_000)
                 }
@@ -131,7 +134,7 @@ private fun Player(url: String, onClose: () -> Unit) {
             ) {
                 Text(stringResource(R.string.receiver_disconnect))
             }
-            error?.let { Text(it, Modifier.padding(horizontal = 8.dp), color = MaterialTheme.colorScheme.error) }
+            error?.let { Text(it.asString(), Modifier.padding(horizontal = 8.dp), color = MaterialTheme.colorScheme.error) }
         }
     }
 }

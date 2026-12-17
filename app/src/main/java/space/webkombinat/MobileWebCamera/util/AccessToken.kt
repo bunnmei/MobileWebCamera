@@ -1,6 +1,7 @@
 package space.webkombinat.MobileWebCamera.util
 
 import android.content.Context
+import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,11 +27,11 @@ class AccessTokenRepository @Inject constructor(@ApplicationContext context: Con
     /** 受信モードで最後に入力した接続キー */
     var receiveKey: String
         get() = prefs.getString(KEY_RECEIVE, "") ?: ""
-        set(value) = prefs.edit().putString(KEY_RECEIVE, value).apply()
+        set(value) = prefs.edit { putString(KEY_RECEIVE, value) }
 
     fun setEnabled(enabled: Boolean) {
         _enabled.value = enabled
-        prefs.edit().putBoolean(KEY_ENABLED, enabled).apply()
+        prefs.edit { putBoolean(KEY_ENABLED, enabled) }
     }
 
     fun regenerate() {
@@ -39,7 +40,7 @@ class AccessTokenRepository @Inject constructor(@ApplicationContext context: Con
         _token.value = t
     }
 
-    private fun save(token: String) = prefs.edit().putString(KEY_TOKEN, token).apply()
+    private fun save(token: String) = prefs.edit { putString(KEY_TOKEN, token) }
 
     private fun generate(): String {
         val rnd = SecureRandom()

@@ -39,13 +39,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import space.webkombinat.MobileWebCamera.R
 import space.webkombinat.MobileWebCamera.ui.AboutTab
 import space.webkombinat.MobileWebCamera.ui.ModeTab
+import space.webkombinat.MobileWebCamera.ui.SettingsMenu
+import space.webkombinat.MobileWebCamera.ui.SettingsPage
 import space.webkombinat.MobileWebCamera.ui.SettingsTab
+import space.webkombinat.MobileWebCamera.ui.SubPageHeader
 
 /** 受信モードの画面。右上のメニューから「モード」タブ（配信への切替）と「情報」タブを開ける。 */
 @Composable
 fun ReceiverHost(vm: ReceiverViewModel = hiltViewModel()) {
     var panelOpen by rememberSaveable { mutableStateOf(false) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    var aboutOpen by rememberSaveable { mutableStateOf(false) }
     val mode by vm.mode.collectAsStateWithLifecycle()
     val theme by vm.theme.collectAsStateWithLifecycle()
     BackHandler(enabled = panelOpen) { panelOpen = false }
@@ -64,16 +68,20 @@ fun ReceiverHost(vm: ReceiverViewModel = hiltViewModel()) {
                 color = MaterialTheme.colorScheme.surface,
             ) {
                 Column(Modifier.statusBarsPadding()) {
-                    PrimaryTabRow(selectedTabIndex = tab) {
+                    if (aboutOpen) {
+                        SubPageHeader(stringResource(R.string.tab_about)) { aboutOpen = false }
+                    } else PrimaryTabRow(selectedTabIndex = tab) {
                         Tab(tab == 0, { tab = 0 }, text = { Text(stringResource(R.string.tab_mode)) })
                         Tab(tab == 1, { tab = 1 }, text = { Text(stringResource(R.string.tab_settings)) })
-                        Tab(tab == 2, { tab = 2 }, text = { Text(stringResource(R.string.tab_about)) })
                     }
                     Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
-                        when (tab) {
-                            0 -> ModeTab(mode, vm::setMode)
-                            1 -> SettingsTab(theme, vm::setTheme)
-                            else -> AboutTab()
+                        if (aboutOpen) {
+                            AboutTab()
+                        } else if (tab == 0) {
+                            ModeTab(mode, vm::setMode)
+                        } else {
+                            SettingsTab(theme, vm::setTheme)
+                            SettingsMenu(listOf(SettingsPage.ABOUT)) { aboutOpen = true }
                         }
                     }
                 }
